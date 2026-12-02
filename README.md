@@ -1,5 +1,7 @@
 # 自利减法博弈中平局规则所致收益差的最终周期性
 
+复现包 v1.0.0 已在 Zenodo 归档，版本 DOI 为 `10.5281/zenodo.24741932`。[Zenodo 归档](https://doi.org/10.5281/zenodo.24741932) · [GitHub Release](https://github.com/111jc/payoff-periodicity/releases/tag/v1.0.0)
+
 [中文阅读稿](paper/zh.pdf) · [英文阅读稿](paper/en.pdf) · [本次运行日志](review/run.log)
 
 有限正步长集的四种固定平局规则具有共同的最终仿射周期。对 {2k,23k,25k}，双方友好与双方对抗的差从 1030k 起以最小周期 50k 循环。
