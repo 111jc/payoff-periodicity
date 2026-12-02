@@ -1,0 +1,200 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\ChineseVersion\newcommand{\Lx}[2]{#2}\else\newcommand{\Lx}[2]{#1}\fi
+\usepackage{fontspec,xeCJK,amsmath,amssymb,amsthm,booktabs,geometry,xcolor,fancyhdr}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\geometry{left=28mm,right=28mm,top=24mm,bottom=25mm,headheight=14pt,headsep=6mm}
+\IfFontExistsTF{SimSun}{\setCJKmainfont[BoldFont=SimHei,ItalicFont=KaiTi]{SimSun}}%
+  {\setCJKmainfont[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]{FandolSong-Regular.otf}}
+\definecolor{linkink}{RGB}{25,72,88}
+\hypersetup{linkcolor=linkink,citecolor=linkink,urlcolor=linkink,
+ pdfauthor={梁家聪 (Jiacong Liang)},
+ pdftitle={\Lx{Eventual periodicity of tie-breaking discrepancies in self-interest subtraction games}{自利减法博弈中平局规则所致收益差的最终周期性}}}
+\newtheoremstyle{compact}{7pt}{6pt}{\normalfont}{}{\bfseries}{.}{0.65em}{}
+\theoremstyle{compact}
+\newtheorem{theorem}{\Lx{Theorem}{定理}}
+\newtheorem{lemma}[theorem]{\Lx{Lemma}{引理}}
+\newtheorem{corollary}[theorem]{\Lx{Corollary}{推论}}
+\renewcommand{\abstractname}{\Lx{Abstract}{摘要}}
+\renewcommand{\proofname}{\Lx{Proof}{证明}}
+\renewcommand{\refname}{\Lx{References}{参考文献}}
+\newcommand{\OO}{O}
+\newcommand{\FF}{\mathsf F}
+\newcommand{\AAp}{\mathsf A}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{\Lx{1.35em}{2em}}
+\setlength{\parskip}{1.5pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\linespread{\Lx{1.01}{1.13}}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\Lx{Periodicity of tie-breaking discrepancies}{自利减法博弈中的收益差与周期}}
+\fancyhead[R]{\small\Lx{Jiacong Liang}{梁家聪}}
+\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\Lx{Eventual periodicity of tie-breaking discrepancies\\[3pt] in self-interest subtraction games}{自利减法博弈中平局规则所致\\[4pt]收益差的最终周期性}\par}
+\vspace{10pt}
+{\large\Lx{Jiacong Liang\enspace (梁家聪)}{梁家聪}\par}
+\vspace{4pt}{\small\Lx{Manuscript v1.0, 2 December 2026}{研究稿 v1.0，2026 年 12 月 2 日}}
+\end{center}
+\begin{abstract}
+\Lx{Two players remove stones from a common heap and keep their own removals. Each maximizes their personal total. When that total ties, a player may prefer either a larger or a smaller total for the opponent. We prove that, for every finite nonempty positive subtraction set, the payoff differences between all four fixed pairs of conventions are eventually periodic with a common period. We give an explicit bound for the sum of the preperiod and a period, and a finite test for any proposed period. For the steps $\{2k,23k,25k\}$, the friendly-minus-antagonistic discrepancy has least eventual period $50k$ and least preperiod $1030k$ for every $k\ge1$. These results establish the existence part of Problem 2 and give a bound for Problem 3 of Bhagat, Kulkarni, Larsson and Murali. Whether twice the largest step always works remains open in this analysis. The general proofs and the exact family are formalized in Lean 4.}
+{两人轮流从同一堆石子中取子，各自只想多得石子。两种取法给自己的最终收益相同时，玩家可以偏好使对手多得，也可以偏好使对手少得。本文证明，对任意非空有限正整数步长集，四种固定规则组合之间的收益差都有共同的最终周期，并给出前周期与一个周期之和的显式上界，以及判定指定周期的有限检验。对于步长集 $\{2k,23k,25k\}$，双方友好与双方对抗之间的收益差恰从 $1030k$ 起循环，最小正周期恰为 $50k$，对每个 $k\ge1$ 成立。这回答了 Bhagat、Kulkarni、Larsson 和 Murali 问题 2 的周期存在性部分，并给出了问题 3 所求的一种上界。任意步长集能否总取最大步长的两倍为周期，仍待证明。一般定理与精确实例族均经 Lean 4 形式化验证。}
+\end{abstract}
+\noindent{\small\textbf{\Lx{Keywords}{关键词}}\quad
+\Lx{cumulative subtraction games, tie-breaking, eventual periodicity}{累积减法博弈，平局规则，最终周期}
+\hfill\textbf{MSC 2020}\enspace 91A46\par}
+
+\section{\Lx{The game and the period question}{博弈模型与周期问题}}
+\Lx{Fix a finite nonempty set $S$ of positive integers. At heap $h\ge0$, the player to move removes $s\in S$ with $s\le h$ and keeps those $s$ stones. If no step fits, the game ends. The outcome $\OO_{fg}(h)=(x,y)$ records the future receipts of the mover and the responder, in that order. The conventions $f,g\in\{\FF,\AAp\}$ belong to the two players. A friendly player ($\FF$) maximizes the opponent's total among options tied for their own largest total. An antagonistic player ($\AAp$) minimizes that total.}
+{固定非空有限正整数集 $S$。轮到行动的一方可从大小为 $h\ge0$ 的石堆中取走满足 $s\le h$ 的 $s\in S$ 枚石子，据为己有。无合法取法时结束。记 $\OO_{fg}(h)=(x,y)$ 为从此局面起当前行动者和对手分别能获得的石子数，两人的规则分别为 $f,g\in\{\FF,\AAp\}$。两人都优先最大化自己的收益。如有多个自身收益最大的选项，友好规则 $\FF$ 选对手收益最大的选项，对抗规则 $\AAp$ 选对手收益最小的选项。}
+
+\Lx{At a terminal heap the pair is $(0,0)$. Otherwise, if $\OO_{gf}(h-s)=(u_s,v_s)$, the offer for step $s$ is $(s+v_s,u_s)$. Maximizing these offers as above defines the payoff pair uniquely, including mixed conventions. For profiles $P,Q$ let $D_{P,Q}(h)=\OO_P(h)-\OO_Q(h)\in\Z^2$. A sequence has period $p>0$ from $a$ if its values at $h+p$ and $h$ agree for every $h\ge a$. Its least preperiod is the smallest such $a$ over all positive periods.}
+{终局的收益为 $(0,0)$。在其他局面，若 $\OO_{gf}(h-s)=(u_s,v_s)$，则选 $s$ 所得的收益对为 $(s+v_s,u_s)$。交换规则次序体现换手。对这些收益对按上述方式逐级比较，即使规则不同也得到唯一收益对。对规则组合 $P,Q$ 记 $D_{P,Q}(h)=\OO_P(h)-\OO_Q(h)\in\Z^2$。若每个 $h\ge a$ 都有序列第 $h+p$ 项等于第 $h$ 项，则称 $p>0$ 是从 $a$ 开始的周期。最短前周期是在所有正周期中能取到的最小起点 $a$。}
+
+\Lx{Bhagat et al.\ ask in Section 6 whether discrepancies eventually have period $2\max S$ and how long the preperiod can be \cite{bklm}. The zero-sum score already has this period and a quadratic onset bound \cite{clmw}. The self-interest model has individual payoffs and a possibly uncollected residue \cite{lmz,bklm}. Periodicity of normal-play nim-values is also classical \cite{eppstein}. Here it is the unbounded individual payoffs that first need to be encoded by bounded data.}
+{Bhagat 等人在第 6 节询问收益差能否以 $2\max S$ 为最终周期，以及前周期能有多长 \cite{bklm}。零和计分模型已有该周期和二次量级的前周期上界 \cite{clmw}。自利模型记的是个人收益，且终局可以剩下石子 \cite{lmz,bklm}。普通胜负玩法的尼姆值也有经典的周期结果 \cite{eppstein}。本问题的困难在于个人收益持续增长，直接保存最近几项收益无法得到有限个状态。}
+
+\begin{theorem}\label{thm:main}
+\Lx{Let $m=\min S$, $M=\max S$, and set}{令 $m=\min S$，$M=\max S$，记}
+\[
+   K=m(M+2m-1),\qquad B=K^{4M}.
+\]
+\Lx{There exist integers $a\ge0$ and $d>0$ with $a+2d\le B$ such that for every profile $P$ and every $h\ge a$,}
+{存在整数 $a\ge0$、$d>0$，满足 $a+2d\le B$，且对每个规则组合 $P$ 和每个 $h\ge a$，都有}
+\begin{equation}\label{eq:affine}
+                  \OO_P(h+2d)=\OO_P(h)+(d,d).
+\end{equation}
+\Lx{In particular all $D_{P,Q}$ have the common period $2d$ from $a$. The bound $[M(3M-1)]^{4M}$ depends on $M$ alone.}
+{因此，所有 $D_{P,Q}$ 都从 $a$ 起具有共同周期 $2d$。只用最大步长时，可以取上界 $[M(3M-1)]^{4M}$。}
+\end{theorem}
+
+\clearpage
+\section{\Lx{How much can a player secure?}{每位玩家能保证取到多少石子}}
+\Lx{Write $C=m-1$ and let $L(h)$ be the largest legal step at $h$, or zero at a terminal heap. A played outcome has a terminal residue $r=h-x-y$ with $0\le r\le C$. The next estimate uses only maximization of one's own payoff, so it also holds when tied choices are selected separately at each node.}
+{记 $C=m-1$，以 $L(h)$ 表示当前最大的合法步长，终局取 $L(h)=0$。任何实际对局的终局余量 $r=h-x-y$ 均满足 $0\le r\le C$。下述估计只使用自身收益最大这一条件，因而也适用于在每个节点任意选择并列最优取法的情形。}
+\begin{lemma}\label{lem:guard}
+\Lx{For every such backward-induction outcome $(x,y)$ at $h$,}{对任何按上述逆向归纳得到的收益 $(x,y)$，均有}
+\begin{equation}\label{eq:guard}
+                  h\le 2x+C,\qquad h\le 2y+C+L(h).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\Lx{Induct on $h$. At a terminal heap $h\le C$ and both payoffs vanish. Otherwise let $t=L(h)$ and consider the option of taking $t$. The second inequality at $h-t$ gives $h-t\le 2v_t+C+L(h-t)\le 2v_t+C+t$. The mover can secure $t+v_t$, hence $h\le 2x+C$. If $s$ is the step actually played, the responder receives $y=u_s$. The first inequality at $h-s$ gives $h-s\le 2u_s+C$. Adding $s\le L(h)$ proves the second inequality.}
+{对 $h$ 归纳。终局有 $h\le C$，且两项收益均为零。否则令 $t=L(h)$，考虑取 $t$ 的选项。对子局面 $h-t$ 使用第二个不等式，得 $h-t\le 2v_t+C+L(h-t)\le 2v_t+C+t$。当前玩家至少可取得 $t+v_t$，故 $h\le2x+C$。若实际所取为 $s$，对手得到 $y=u_s$。在 $h-s$ 处使用第一个不等式，得 $h-s\le2u_s+C$。加上 $s\le L(h)$ 即得第二式。}
+\end{proof}
+
+\subsection*{\Lx{Proof of Theorem \ref{thm:main}}{定理 \ref{thm:main} 的证明}}
+\Lx{Encode a payoff pair at its own heap by the two integers}{在大小为 $h$ 的石堆上，用以下两个整数编码收益对}
+\[
+                   z=2x+C-h,\qquad r=h-x-y.
+\]
+\Lx{By Lemma \ref{lem:guard}, $0\le z\le M+2C$ and $0\le r\le C$. Indeed $2x=2h-2y-2r$ and $h-2y\le C+M$. Thus there are at most $K$ possible symbols $(z,r)$ for one profile. At a fixed heap the symbol determines both payoffs, since $2x=h+z-C$ and $y=h-x-r$.}
+{由引理 \ref{lem:guard}，有 $0\le z\le M+2C$ 和 $0\le r\le C$。其中上界来自 $2x=2h-2y-2r$ 和 $h-2y\le C+M$。每种规则组合至多有 $K$ 种符号 $(z,r)$。给定 $h$ 后，用 $2x=h+z-C$ 和 $y=h-x-r$ 即可还原两个收益。}
+
+\Lx{At each heap record the four symbols, one per profile. An ordered block of $M$ consecutive rows has at most $B$ possible values. Among the blocks starting at $0,\ldots,B$, two agree. Let their starting indices be $a<b$. Equality of $z$ gives $2(x'-x)=b-a$ in each pair of corresponding entries. Thus $b-a=2d$ is even and $d>0$. Equality of $r$ gives $y'-y=d$ as well. We have \eqref{eq:affine} throughout the first block.}
+{每个石堆记录四个符号，对应四种规则组合。连续 $M$ 行组成的有序窗口至多有 $B$ 种。从 $0,\ldots,B$ 开始的 $B+1$ 个窗口中有两个相同，设起点为 $a<b$。对应位置的 $z$ 相同，推出 $2(x'-x)=b-a$，故 $b-a=2d$ 为正偶数。再由 $r$ 相同得到 $y'-y=d$。于是式 \eqref{eq:affine} 已在首个窗口的全部位置成立。}
+
+\Lx{For $h\ge a+M$ every step is legal at both heaps. If the translate law holds for all preceding rows from $a$, the two offers corresponding to any step $s$ differ by $(d,d)$ because $h-s\ge a$. Adding $(d,d)$ preserves both rankings, including ties in the mover's payoff. The selected pair therefore translates by the same amount. Strong induction propagates the law forever. Subtraction cancels the common translate in each discrepancy. Finally $m\le M$ bounds $K$ by $M(3M-1)$. \hfill$\square$}
+{当 $h\ge a+M$ 时，两个石堆上全部步长都合法。若从 $a$ 起的此前各行满足平移等式，则对于每种取法 $s$，由于 $h-s\ge a$，两个选项的收益对恰相差 $(d,d)$。给所有选项同加 $(d,d)$ 保持两种排序，也保持自身收益的平局。故选出的收益对同样平移。用强归纳即可延伸到任意大的 $h$。两组收益相减消去共同的平移量。最后由 $m\le M$ 得 $K\le M(3M-1)$。\hfill$\square$}
+
+\section{\Lx{Testing a prescribed period}{怎样判定指定的周期}}
+\Lx{An affine match of $M$ rows gives a short positive certificate in practice. Discrepancies alone can repeat earlier than the individual profiles. The following criterion applies directly to the discrepancy in question and can also detect failure of a prescribed period.}
+{实践中只需找到 $M$ 行平移相符的收益，即可证明后续各行。相减后的收益差可能比单个规则更早开始重复。下面的判据直接检验所关心的收益差，也能判定候选周期何时失效。}
+\begin{corollary}\label{cor:test}
+\Lx{Fix $w=D_{P,Q}$ and $p>0$. With $B$ as in Theorem \ref{thm:main}, $p$ is an eventual period of $w$ if and only if}
+{固定 $w=D_{P,Q}$ 和 $p>0$，$B$ 如定理 \ref{thm:main}。则 $p$ 为 $w$ 的最终周期，当且仅当}
+\[
+     w(B+j+p)=w(B+j) \qquad(0\le j<B).
+\]
+\Lx{If one already knows a period $q$ from $a$, it suffices to test $0\le j<q$ starting at $a$.}{如已知 $w$ 从 $a$ 起具有周期 $q$，只需检验起点 $a$ 之后的 $q$ 项。}
+\end{corollary}
+\begin{proof}
+\Lx{In a $q$-periodic tail, equalities across a single complete cycle repeat by translating by $q$. Conversely, if $p$ works only from some later heap $b$, translate both tested heaps forward by a multiple of $q$ beyond $b$. The known $q$-periodicity transports equality back. Theorem \ref{thm:main} supplies $a+q\le B$, hence a full known cycle occurs among the $B$ tested heaps starting at $B$.}
+{在周期为 $q$ 的尾部，只要一个完整周期上的对应项相等，逐次平移 $q$ 就能把等式延伸出去。反过来，若 $p$ 从较晚的 $b$ 起成立，可把待比较的两个位置同时向后平移若干个 $q$，直至都越过 $b$，再用已知的 $q$ 周期把等式推回。定理 \ref{thm:main} 给出 $a+q\le B$，所以从 $B$ 起检验 $B$ 项至少包含一个完整周期。}
+\end{proof}
+\Lx{This decides the proposed $p=2M$ for each specified finite $S$. A proof uniform over all $S$ would require additional structure. The bound grows as $\exp(O(M\log M))$. For $S=\{2,23,25\}$ it is $56^{100}$, whereas the certificate below stops at heap $1104$.}
+{因此，对任何给定的有限集 $S$，原问题所提的 $p=2M$ 可以有限判定。要给出覆盖一切 $S$ 的肯定或否定结论，还需要进一步论证。上述上界为 $\exp(O(M\log M))$ 量级。对 $S=\{2,23,25\}$，它等于 $56^{100}$，而下文证书只需算到 $1104$ 枚。}
+
+\section{\Lx{A family with an exact onset and period}{一族起点与周期均精确的实例}}
+\begin{theorem}\label{thm:examples}
+\Lx{For $S_k=\{2k,23k,25k\}$, $k\ge1$, let $D_k=\OO_{\FF\FF}-\OO_{\AAp\AAp}$. Its least preperiod is $1030k$ and its least positive eventual period is $50k$. Every eventual period is divisible by $50k$.}
+{取 $S_k=\{2k,23k,25k\}$，$k\ge1$，记 $D_k=\OO_{\FF\FF}-\OO_{\AAp\AAp}$。其最短前周期为 $1030k$，最小正的最终周期为 $50k$。每个最终周期都是 $50k$ 的倍数。}
+\end{theorem}
+\Lx{For $k=1$ the entire tail has a short description. If $h\ge1030$ and $t=h\bmod 50$, then}{在 $k=1$ 时可写出整个尾部。若 $h\ge1030$，记 $t=h\bmod 50$，则}
+\begin{equation}\label{eq:word}
+ D_1(h)=\begin{cases}
+ (0,1),&t\in\{4,6,\ldots,24\},\\
+ (1,0),&t\in\{29,31,\ldots,49\},\\
+ (0,0),&\text{\Lx{otherwise}{其余情形}} .
+ \end{cases}
+\end{equation}
+\begin{table}[htbp]\centering
+\renewcommand{\tablename}{\Lx{Table}{表}}
+\caption{\Lx{Payoffs at the last mismatch and within the cycle for $\{2,23,25\}$.}{步长为 $\{2,23,25\}$ 时，最后一次失配附近和周期内的收益。}}\label{tab:base}
+\vspace{3pt}
+\begin{tabular}{rccc}
+\toprule
+$h$ & $\OO_{\AAp\AAp}(h)$ & $\OO_{\FF\FF}(h)$ & $D_1(h)$\\ \midrule
+1029 & $(525,503)$ & $(525,503)$ & $(0,0)$\\
+1030 & $(525,505)$ & $(525,505)$ & $(0,0)$\\
+1054 & $(528,525)$ & $(528,526)$ & $(0,1)$\\
+1079 & $(550,528)$ & $(551,528)$ & $(1,0)$\\
+1080 & $(550,530)$ & $(550,530)$ & $(0,0)$\\ \bottomrule
+\end{tabular}
+\end{table}
+\begin{proof}
+\Lx{For the base game the supplied certificate lists all four outcomes for $0\le h\le1104$. At each row Lean checks the three legal-step conditions and recomputes the maximizing payoff with the stated convention. The terminal row is included. Induction identifies these entries with the literal game recurrence. For all four profiles it then checks $\OO_P(h+50)=\OO_P(h)+(25,25)$ on $1030\le h\le1054$. The window propagation argument proves this for every $h\ge1030$. Reading a complete cycle gives \eqref{eq:word}.}
+{基础实例的证书记录 $0\le h\le1104$ 的四组收益。Lean 在每一行核对三个步长是否合法，并按当事人的规则重新选择收益最优的选项，终局也在核验之内。由归纳，表中各项等于从模型递推定义出的收益。随后，对 $1030\le h\le1054$ 和每种规则组合核验 $\OO_P(h+50)=\OO_P(h)+(25,25)$。窗口平移的归纳证明将等式延伸至所有 $h\ge1030$，再读取首轮完整周期即得式 \eqref{eq:word}。}
+
+\Lx{The table gives $D_1(1029)\ne D_1(1079)$. If any positive period $p$ applied from $1029$ or earlier, translating these two positions by $p$ would preserve that mismatch. Both translated heaps lie in the verified tail and differ by $50$, a contradiction. To see minimality of the tail period, the support of $(1,0)$ in the cyclic word has successive gaps $2,\ldots,2,30$. A rotational symmetry must preserve its unique gap of length $30$ and hence its endpoint. Every eventual period is therefore $0$ modulo $50$. The formal certificate also checks all $50$ residues directly.}
+{表 \ref{tab:base} 给出 $D_1(1029)\ne D_1(1079)$。若某个正周期 $p$ 自 $1029$ 或更早就成立，则将两处同时增加 $p$ 会保留这个差异。两处新位置却都进入已验证的尾部，且相距 $50$，矛盾。再看循环中取值 $(1,0)$ 的位置，相邻位置距离依次为 $2,\ldots,2,30$。保持这个循环的旋转必须保留唯一长为 $30$ 的间隙，也须固定其端点。因此每个最终周期都被 $50$ 整除。形式证书另对模 $50$ 的所有余数逐一核验。}
+
+\Lx{For a positive $k$, write a heap as $kh+r$ with $0\le r<k$. A move $ks$ fits precisely when $s$ fits at $h$, and leaves $k(h-s)+r$. Induction and invariance of both payoff orderings under multiplication by $k$ give $\OO^{kS}_P(kh+r)=k\OO^S_P(h)$. In particular, $D_k$ repeats each value $kD_1(h)$ on a block of length $k$. This gives period $50k$ from $1030k$. The last entries of blocks $1029$ and $1079$ still differ, so the preceding mismatch argument proves the exact onset.}
+{对正整数 $k$，将石堆写成 $kh+r$，其中 $0\le r<k$。步长 $ks$ 合法恰当且仅当 $s$ 在 $h$ 处合法，取后剩 $k(h-s)+r$。归纳并利用正倍数缩放保持两种收益排序，得 $\OO^{kS}_P(kh+r)=k\OO^{S}_P(h)$。故 $D_k$ 把每个值 $kD_1(h)$ 连写 $k$ 次，自 $1030k$ 起具有周期 $50k$。第 $1029$ 块和第 $1079$ 块的最后一项仍不同，沿用上段论证便得到精确起点。}
+
+\Lx{Finally let $p=kq+r$ be an eventual period of $D_k$. Comparing block starts shows that $q$ is an eventual shift of $D_1$, and hence $50\mid q$, including $q=0$. If $r>0$, compare the entries at offset $k-r$ in all sufficiently late blocks with their translates by $p$. This also makes $q+1$ an eventual shift of $D_1$, contradicting $50\mid q$. Thus $r=0$ and $50k\mid p$.}
+{最后，设 $D_k$ 的一个最终周期为 $p=kq+r$。比较充分靠后的各块首项知，$q$ 保持 $D_1$ 的尾部，故 $50\mid q$，这也允许 $q=0$。若 $r>0$，把每块内偏移为 $k-r$ 的项与后移 $p$ 后的项比较，又推出 $q+1$ 保持 $D_1$ 的尾部。这与 $50\mid q$ 矛盾。故 $r=0$ 且 $50k\mid p$。}
+\end{proof}
+
+\clearpage
+\section{\Lx{Computational checks and remaining questions}{计算核验与尚待解决的问题}}
+\Lx{An independent Python program computed the four payoff pairs by maximizing the mover's score and then taking the extreme opponent score over the tied options. For all $4095$ nonempty subsets of $\{1,\ldots,12\}$ it found a window of length $M$ certifying the $2M$ shift for all four profiles. The largest observed least preperiod of $\OO_{\FF\FF}-\OO_{\AAp\AAp}$ in this exhaustive range was $168$, attained for instance by $\{9,11\}$. These figures are reproducible enumeration results.}
+{独立的 Python 程序先求自身得分最大值，再在达到该值的选项中求对手得分的最大值或最小值。对 $\{1,\ldots,12\}$ 的全部 $4095$ 个非空子集，程序均找到了连续 $M$ 行共同满足 $2M$ 平移等式的证书。在这次穷举中，$\OO_{\FF\FF}-\OO_{\AAp\AAp}$ 的最短前周期最大为 $168$，例如 $\{9,11\}$ 即达到该值。以上是可独立复算的枚举结果。}
+
+\Lx{A separate computation for the $48$ odd integers $7\le M\le101$ and $S=\{2,M-2,M\}$ found least discrepancy period $2M$ and onset $2M^2-9M+5$ throughout. Examples include $(M,a)=(7,40),(25,1030),(101,19498)$. Proving this quadratic formula for all odd $M\ge7$ would give a quadratic lower bound on the worst possible preperiod. Theorem \ref{thm:examples} certifies the $M=25$ case and its dilations. The general odd-$M$ formula is a conjecture.}
+{另取 $7\le M\le101$ 的全部 $48$ 个奇数及 $S=\{2,M-2,M\}$，计算均得到最小收益差周期 $2M$、最短前周期 $2M^2-9M+5$。例如 $(M,a)=(7,40),(25,1030),(101,19498)$。若能对所有奇数 $M\ge7$ 证明此式，就得到最坏前周期的二次下界。定理 \ref{thm:examples} 验证了 $M=25$ 的基础实例及其按比例放大的族。一般奇数情形的公式仍是猜想。}
+
+\subsection*{\Lx{Proof artifacts and disclosure}{证明材料与工具使用说明}}
+\Lx{The motivating questions belong to Bhagat et al. Their reference [12] also lists a manuscript in preparation by Kulkarni and Larsson on discrepancies. Our search on 2 December 2026 identified the cited figure links. We found no public proof of the period bounds stated here in the sources screened. A comparison with that manuscript would further clarify priority.}
+{本文讨论的问题由 Bhagat 等人提出。其参考文献 [12] 还列出了 Kulkarni 与 Larsson 正在撰写的收益差研究，并给出了图表链接。在截至 2026 年 12 月 2 日核查的公开资料中，未找到本文周期界的既有证明。与该在写稿的完整结果比对，仍是确认优先权所需的一步。}
+
+\Lx{The supplement fixes Lean 4.19.0 and imports only its standard distribution. The main declarations are \code{affine_period}, \code{bounded_period_test} and \code{exact_family}. The recurrence and its payoff semantics are reused from Liang's companion manuscript \cite{liang}. The new proofs and certificates are supplied in full. The named author specified the research objective and the formal-verification requirement. OpenAI Codex searched the literature, developed the proofs, wrote the code, ran the checks and drafted both language versions. This version is for author review.}
+{形式化工程采用 Lean 4.19.0 及其标准发行库。一般周期定理见 \code{affine_period}，精确实例族见 \code{exact_family}。博弈递推及其收益语义复用了梁家聪相关手稿 \cite{liang} 的代码。本稿随附完整的新证明及计算证书。署名者提出研究目标和形式化核验要求。文献检索、证明推导、代码编写、核验执行和中英文稿件的起草由 OpenAI Codex 完成。本版供署名者审定。}
+
+\begin{thebibliography}{9}
+\bibitem{bklm} A. Bhagat, T. Kulkarni, U. Larsson and D. Murali.
+\emph{Tie-breaking in self interest cumulative subtraction games}.
+arXiv:2510.24280v2 (2026), Definition 2 and Section 6.
+\href{https://arxiv.org/html/2510.24280v2}{arXiv:2510.24280v2}.
+\bibitem{clmw} G. Cohensius, U. Larsson, R. Meir and D. Wahlstedt.
+Cumulative subtraction games. \emph{Electronic Journal of Combinatorics}
+\textbf{26}(4) (2019), P4.52. \href{https://doi.org/10.37236/7904}{doi:10.37236/7904}.
+\bibitem{lmz} U. Larsson, R. Meir and Y. Zick.
+\emph{Cumulative games: Who is the current player?}
+arXiv:2005.06326v2 (2025). \href{https://arxiv.org/abs/2005.06326v2}{arXiv:2005.06326v2}.
+\bibitem{eppstein} D. Eppstein. Faster evaluation of subtraction games.
+\emph{9th International Conference on Fun with Algorithms}, LIPIcs \textbf{100}
+(2018), 20:1--20:12. \href{https://doi.org/10.4230/LIPIcs.FUN.2018.20}{doi:10.4230/LIPIcs.FUN.2018.20}.
+\bibitem{liang} J. Liang (梁家聪).
+\emph{A sharp bound on tie-breaking discrepancies in cumulative subtraction games}.
+\Lx{Companion manuscript, v1.1 (2026), local author archive. The reused source file is included in the supplement.}
+{相关研究稿，v1.1（2026），作者本地存档。复用的模型源文件随本稿附上。}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,3 @@
+Liang payoff periodicity v1.0 | 2026-12-02 manuscript identification
+manifest_sha256=d733b20da98273d8fd9e6cb3a07b55b98529512d79bb30ba604f80dbdaef29f6
+salt_hex=5becf39055737f5785ff2fb4096763bd4678105c93cf8124eda1b8c2522661d4

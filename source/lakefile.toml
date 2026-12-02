@@ -1,0 +1,21 @@
+name = "payoff_periodicity"
+version = "1.0.0"
+defaultTargets = ["Family"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Discrepancy"
+
+[[lean_lib]]
+name = "Periodicity"
+
+[[lean_lib]]
+name = "PayoffData"
+
+[[lean_lib]]
+name = "Examples"
+
+[[lean_lib]]
+name = "Family"

@@ -1,0 +1,33 @@
+# 自利减法博弈中平局规则所致收益差的最终周期性
+
+[中文阅读稿](paper/zh.pdf) · [英文阅读稿](paper/en.pdf) · [本次运行日志](review/run.log)
+
+有限正步长集的四种固定平局规则具有共同的最终仿射周期。对 {2k,23k,25k}，双方友好与双方对抗的差从 1030k 起以最小周期 50k 循环。
+
+## 复核结果与发表范围
+
+六项指定结论通过内核重放。对动作取自 1 至 12 的 4,095 个非空集合复算，并核对 4,420 个具名玩家收益。
+
+全体动作集的最终周期性已证。步长最大为 M 时，统一取 2M 作周期仍是一般猜想，此处该值只在已检族或所述样本中成立。 [四种平局规则及原问题](https://arxiv.org/html/2510.24280v2)
+
+仓库引用条目沿用稿内姓名梁家聪（Jiacong Liang），版本状态为作者审阅稿。[引用条目](CITATION.cff)
+
+## 代码、原稿与证据
+
+[周期主证明](source/Periodicity.lean) · [显式族](source/Family.lean) · [问题归属](source/research-record.zh.md)
+
+`source/` 保存核验时所用的原版工程和原稿相对路径。`paper/` 给出本次整理的阅读稿，原稿版本或本地校订号为 1.0。[文件摘要](FILES.sha256)
+
+## 复现
+
+需要Lean 4.19.0、Lake、Python 3.10+。在整理总库根目录运行以下命令。脚本在临时目录中从源码构建，逐项核对 SHA-256 与原包清单，输出写到 `verification-run/`。
+
+```sh
+python research/verify.py payoff-periodicity
+```
+
+单项导出包根目录的对应命令为 `python verify.py`。可用 `--lean-bin` 指定 Lean 与 Lake 的 bin 目录。[本项复核命令](checks.json)
+
+## 引用与许可
+
+作者为梁家聪（Jiacong Liang）。代码及 Lean 证明采用 MIT，论文和自制图表采用 CC BY 4.0，第三方材料沿用原许可。[引用信息](CITATION.cff) · [许可适用范围与全文](LICENSE)

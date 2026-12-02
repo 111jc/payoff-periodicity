@@ -1,0 +1,94 @@
+Clean build from an empty build cache in a separate source directory. Every reproduced source was compared byte-for-byte with the release source.
+Python 3.13.13 | Windows AMD64
+$ lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+$ lake build
+✔ [2/7] Built PayoffData
+✔ [3/7] Built Discrepancy
+✔ [4/7] Built Periodicity
+✔ [5/7] Built Examples
+✔ [6/7] Built Family
+Build completed successfully.
+$ lake env lean --trust=0 -DwarningAsError=true Audit.lean
+'PayoffPeriod.guarantees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.symbol_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.propagate' depends on axioms: [propext, Quot.sound]
+'PayoffPeriod.affine_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.discrepancy_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.max_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.bounded_period_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.dilation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.Example.affine_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.Example.printed_rows' depends on axioms: [propext, Quot.sound]
+'PayoffPeriod.Example.tail_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.Example.earliest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.Example.period_divides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PayoffPeriod.Example.exact_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ lake env lean --run Replay.lean
+Kernel replay accepted 293 safe total declarations over Init and Std.
+All 6 endpoints present. New safe axioms: 0.
+Compiler-generated unsafe/partial implementation declarations outside proof replay: 132.
+$ python check.py
+Exact regeneration of the 1,105-row Lean input: passed.
+All 4095 nonempty subsets of 1..12 admitted the 2M window certificate.
+Largest exact FF-AA preperiod in that census: 168, e.g. (9, 11).
+M,common_affine_onset,FF_minus_AA_onset,least_FF_minus_AA_period
+7,40,40,14
+9,86,86,18
+11,148,148,22
+13,226,226,26
+15,320,320,30
+17,430,430,34
+19,556,556,38
+21,698,698,42
+23,856,856,46
+25,1030,1030,50
+# h=1029 AA=(525, 503) FF=(525, 503)
+# h=1030 AA=(525, 505) FF=(525, 505)
+# h=1054 AA=(528, 525) FF=(528, 526)
+# h=1079 AA=(550, 528) FF=(551, 528)
+# h=1080 AA=(550, 530) FF=(550, 530)
+# h=1104 AA=(553, 550) FF=(553, 551)
+27,1220,1220,54
+29,1426,1426,58
+31,1648,1648,62
+33,1886,1886,66
+35,2140,2140,70
+37,2410,2410,74
+39,2696,2696,78
+41,2998,2998,82
+43,3316,3316,86
+45,3650,3650,90
+47,4000,4000,94
+49,4366,4366,98
+51,4748,4748,102
+53,5146,5146,106
+55,5560,5560,110
+57,5990,5990,114
+59,6436,6436,118
+61,6898,6898,122
+63,7376,7376,126
+65,7870,7870,130
+67,8380,8380,134
+69,8906,8906,138
+71,9448,9448,142
+73,10006,10006,146
+75,10580,10580,150
+77,11170,11170,154
+79,11776,11776,158
+81,12398,12398,162
+83,13036,13036,166
+85,13690,13690,170
+87,14360,14360,174
+89,15046,15046,178
+91,15748,15748,182
+93,16466,16466,186
+95,17200,17200,190
+97,17950,17950,194
+99,18716,18716,198
+101,19498,19498,202
+$ python audit.py
+1,105 heaps x four fixed profiles: all 4,420 named-player payoffs match the supplied certificate.
+Arbitrary ties: both payoff guarantees hold for 16929 outcomes in 16575 set/heap cases.
+Named-player block dilation checked separately at factors 2, 3, 5 and 8.
+All requested checks passed.
